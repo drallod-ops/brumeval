@@ -32,7 +32,7 @@ const COSTUMES = {
   /* Boss */
   capitaine:{ robe: '#2a2630', col: '#8b1e22', ceint: '#c22a2a', pant: '#1f1c24', peau: '#d8c3ac', chev: '#15131a', coiffe: 'queue', manche: .8, arme: 'sabre', voile: '#8b1e22', carrure: 1.12, taille: 1.2, cape: '#8b1e22' },
   sanglier: { robe: '#6b3f28', col: '#d8b98a', ceint: '#2a1a12', pant: '#3f2a1c', peau: '#c98f60', chev: '#1c120c', coiffe: 'hirsute', manche: 0, arme: 'haches', carrure: 1.75, taille: 1.35, barbe: '#1c120c', fourrure: '#4a3120' },
-  namgung:  { robe: '#e9eef4', col: '#2f4f86', ceint: '#2f4f86', pant: '#8fa2ba', peau: '#f6dfc8', chev: '#16141a', coiffe: 'couronne', manche: 1.2, arme: 'epee', taille: 1.18, cape: '#2f4f86' },
+  namgung:  { robe: '#e9eef4', col: '#2f4f86', ceint: '#2f4f86', pant: '#8fa2ba', peau: '#f6dfc8', chev: '#b4bac8', coiffe: 'couronne', manche: 1.2, arme: 'epee', taille: 1.18, cape: '#2f4f86' },
   cheonma:  { robe: '#241821', col: '#b01e26', ceint: '#c9a227', pant: '#120c10', peau: '#ecd2bd', chev: '#0e0a0c', coiffe: 'long', manche: 1.3, arme: 'noire', carrure: 1.2, taille: 1.32, cape: '#7d1219', cornes: '#c9a227' },
   ju:       { robe: '#fbf8f0', col: '#cbbf9f', ceint: '#c9a227', pant: '#e6dfcc', peau: '#f4dfc8', chev: '#e9e6de', coiffe: 'couronne', manche: 1.35, arme: 'epee', carrure: 1.1, taille: 1.28, cape: '#e8e0ca', barbe: '#efece4' },
   /* Compagnons et figurants */

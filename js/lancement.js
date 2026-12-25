@@ -3,8 +3,8 @@
 (function () {
   const polices = () => Promise.race([Promise.all([['60px Pinceau', '墨剑'], ['24px Trait', 'Lame d’Encre é'], ['16px Texte', 'é'], ['500 16px Interface', 'é'], ['800 16px Interface', 'é']].map(([f, t]) => document.fonts.load(f, t))), new Promise(r => setTimeout(r, 4500))]).catch(() => { });
   const couche = () => innerWidth > innerHeight && innerHeight < 440, enPause = () => { if (Scene.cur && Scene.cur.C && !$('.boite')) UI.act.pause(); };
-  const depart = memoire => polices().then(() => {
-    Ecran.init(); UI.init(); Sauve.charge(memoire && memoire.json ? memoire.json : null); branchDoigt(); Scene.va(Titre); Scene.demarre(); relieCompte();
+  const depart = memoire => Promise.all([polices(), Promise.race([Images.attend('yun', 'dur'), new Promise(r => setTimeout(r, 4500))])]).then(() => {
+    Ecran.init(); UI.init(); Sauve.charge(memoire && memoire.json ? memoire.json : null); branchDoigt(); Scene.va(Titre); Scene.demarre(); relieCompte(); setTimeout(() => Images.tout(), 600);
     let h = null; window.addEventListener('resize', () => { clearTimeout(h); h = setTimeout(() => { if (Ecran.mesure() && Scene.cur) { if (Scene.cur === Titre) Titre.fond(); else if (Scene.cur.C) Scene.cur.C.redimensionne(); } if (couche()) enPause(); }, 120); });
     /* Un appel, un message, l'appli quittée en plein combat : le jeu t'attend sur Pause */
     document.addEventListener('visibilitychange', () => { if (document.hidden) enPause(); });

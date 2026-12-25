@@ -66,20 +66,23 @@ class SceneRecit {
   /* Une planche : page blanche, grande case, et la case de l'interlocuteur précédent en médaillon */
   dessine(g) {
     const E = Ecran.ech, H = Ecran.VH, q = this.qui, haut = 9 + Ecran.sh, bas = H - 92 - Ecran.sb, sx = this.sec ? (Math.random() - .5) * this.sec : 0, sy = this.sec ? (Math.random() - .5) * this.sec : 0, lieu = this.o.lieu, vif = q && (q.h === 'cri' || q.h === 'colere');
-    const C = [[9, haut], [391, haut + 5], [391, bas - 16], [9, bas]], trace = P => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+    /* Deux cases quand la page est assez haute : le lieu, puis le personnage. Sinon une seule, emplie par le portrait. */
+    const plein = (bas - haut) / 446, deux = q && plein - 1.36 > .22, s0 = deux ? 1.36 : Math.min(plein, 1.7), T = bas - 446 * s0 + 8, C = [[9, haut], [391, haut + 5], [391, bas - 16], [9, bas]], D1 = [[9, haut], [391, haut + 5], [391, T - 16], [9, T - 8]], D2 = [[9, T + 1], [391, T - 7], [391, bas - 16], [9, bas]], trace = P => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
     g.setTransform(E, 0, 0, E, 0, 0); g.fillStyle = '#f8f6f3'; g.fillRect(0, 0, 400, H); g.save(); trace(C); g.clip(); this.fond.dessine(g); g.setTransform(E, 0, 0, E, 0, 0); if (this.blancA > .01) { g.globalAlpha = this.blancA; g.fillStyle = '#fdfcf8'; g.fillRect(0, 0, 400, H); g.globalAlpha = 1; }
     if (!this._deg) { const c = toile(8, 256), d = c.g.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, 'rgba(12,8,20,.5)'); d.addColorStop(.3, 'rgba(12,8,20,.05)'); d.addColorStop(.6, 'rgba(12,8,20,.1)'); d.addColorStop(1, 'rgba(12,8,20,.75)'); c.g.fillStyle = d; c.g.fillRect(0, 0, 8, 256); this._deg = c.c; }
     g.globalAlpha = 1 - this.blancA; g.drawImage(this._deg, 0, 0, 400, H); g.globalAlpha = 1;
     if (q) {
-      const k = sortie(clamp(this.pt / .28, 0, 1)), im = Ecran.portrait(q.p, q.h, lieu), s = Math.min(1.36, (bas - haut - 40) / 420) * (vif ? 1.08 : 1) * (1 + .004 * Math.sin(this.t * 2) + .03 * clamp(this.pt / 6, 0, 1)), w = 400 * s, h = 470 * s, x = 200 + this.cote * (18 + (1 - k) * 90), y = bas - h + 24 * s;
+      const k = sortie(clamp(this.pt / .28, 0, 1)), im = Ecran.portrait(q.p, q.h, lieu), s = s0 * (vif ? 1.08 : 1) * (1 + .004 * Math.sin(this.t * 2) + .03 * clamp(this.pt / 6, 0, 1)), w = 400 * s, h = 470 * s, x = 200 + this.cote * (18 + (1 - k) * 90), y = bas - h + 24 * s;
+      if (deux) { g.save(); trace(D2); g.clip(); }
       if (vif || q.h === 'surpris') this.rayons(g, x, y + 222 * s, s, vif ? (q.h === 'cri' ? '#ffffff' : '#12060c') : '#ffffff', q.h === 'surpris' ? .6 * clamp(1.4 - this.pt, 0, 1) : .62, vif);
-      g.globalAlpha = clamp(this.pt / .16, 0, 1); g.drawImage(im, x - w / 2 + sx, y + sy, w, h); g.globalAlpha = 1;
+      g.globalAlpha = clamp(this.pt / .16, 0, 1); g.drawImage(im, x - w / 2 + sx, y + Math.min(0, sy), w, h + 12); g.globalAlpha = 1; if (deux) g.restore();
       const B = BRUITS[q.h]; if (B && this.pt < 2.6) { const z = rebond(clamp(this.pt / .2, 0, 1)), al = clamp((2.6 - this.pt) / .5, 0, 1); B.forEach((m, i) => peinsTexte(g, m, x - this.cote * (128 - i * 22), y + (120 + i * 34) * s, 27 - i * 4, '#fff', '#0f0b11', { rot: -this.cote * .16 + i * .06, z, a: al })); }
     }
-    g.restore(); g.lineJoin = 'miter'; trace(C); g.lineWidth = 3.4; g.strokeStyle = '#0d0a0f'; g.stroke();
+    g.restore(); g.lineJoin = 'miter'; g.lineWidth = 3.4; g.strokeStyle = '#0d0a0f';
+    if (deux) { g.fillStyle = '#f8f6f3'; trace([[0, T - 8], [400, T - 16.2], [400, T - 7.2], [0, T + 1.2]]); g.fill(); trace(D1); g.stroke(); trace(D2); g.stroke(); } else { trace(C); g.stroke(); }
     /* Petite case : le regard de celui qui vient de parler */
     const v = this.precedent; if (v && q && v.p !== q.p) {
-      const k = sortie(clamp((this.pt - .1) / .3, 0, 1)); if (k > 0) { const x0 = 16, y0 = haut + 8 - (1 - k) * 110, P = [[x0, y0], [x0 + 172, y0], [x0 + 152, y0 + 78], [x0, y0 + 86]], im = Ecran.portrait(v.p, v.h, lieu), r = im.width / 400; g.save(); trace(P); g.lineWidth = 9; g.strokeStyle = '#f8f6f3'; g.stroke(); g.clip(); g.fillStyle = melange(LUMIERES[lieu] ? LUMIERES[lieu].bas : '#2f4f9a', '#0c0814', .35); g.fillRect(x0, y0, 180, 90); g.drawImage(im, 92 * r, 172 * r, 212 * r, 106 * r, x0 - 2, y0 - 1, 178, 89); g.restore(); trace(P); g.lineWidth = 3; g.strokeStyle = '#0d0a0f'; g.stroke(); }
+      const k = sortie(clamp((this.pt - .1) / .3, 0, 1)); if (k > 0) { const x0 = 16, y0 = haut + 8 - (1 - k) * 110, P = [[x0, y0], [x0 + 172, y0], [x0 + 152, y0 + 78], [x0, y0 + 86]], im = Ecran.portrait(v.p, v.h, lieu), r = im.width / 400; g.save(); trace(P); g.lineWidth = 9; g.strokeStyle = '#f8f6f3'; g.stroke(); g.clip(); g.fillStyle = melange(LUMIERES[lieu] ? LUMIERES[lieu].bas : '#2f4f9a', '#0c0814', .35); g.fillRect(x0, y0, 180, 90); if (CADRES[v.p]) { const C = CADRES[v.p]; g.drawImage(im, (C.cx - 106) * r, (C.cy - 50) * r, 212 * r, 106 * r, x0 - 2, y0 - 1, 178, 89); } g.restore(); trace(P); g.lineWidth = 3; g.strokeStyle = '#0d0a0f'; g.stroke(); }
     }
     if (this.noirA > .01) { g.fillStyle = `rgba(8,5,4,${this.noirA})`; g.fillRect(0, 0, 400, H); } if (this.flash > 0) { g.globalAlpha = this.flash * Ecran.eclats; g.fillStyle = '#fff'; g.fillRect(0, 0, 400, H); g.globalAlpha = 1; }
   }

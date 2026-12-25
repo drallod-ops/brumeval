@@ -27,11 +27,12 @@ Sur iPhone : Safari, bouton Partager, « Sur l'écran d'accueil ». Le jeu s'ouv
 | `js/partie.js`, `js/rapide.js` | La partie rapide : tableaux, combattants, atouts |
 | `js/histoire.js` | Le déroulé de l'histoire, l'atelier, les leçons |
 | `js/carnet.js` | Le carnet : figures, techniques, exploits |
-| `js/figures.js`, `js/portraits.js`, `js/decors.js`, `js/encre.js` | Tout ce qui est dessiné |
+| `js/figures.js`, `js/decors.js`, `js/encre.js` | Combattants, lieux et coups de pinceau, dessinés par le code |
+| `images/`, `js/images.js`, `js/portraits.js` | Les portraits (illustrations), leurs mesures, leur affichage |
 | `js/son.js` | La musique et les bruitages, joués en direct |
 | `js/sauve.js` | La sauvegarde |
 
-Aucune image ni aucun son n'est téléchargé : tout est dessiné et joué par le code.
+Les portraits sont des illustrations faites pour ce jeu avec un générateur d'images à licence libre (Animagine XL 4.0 et SDXL-Lightning, licence CreativeML Open RAIL++-M). Tout le reste, sons compris, est dessiné et joué par le code.
 
 ## Polices
 
