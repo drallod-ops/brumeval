@@ -15,7 +15,7 @@ const UI = {
   portrait(c) {
     const [id, h = 'neutre'] = c.dataset.por.split(':'); if (!CADRES[id]) return; if (!Images.pret(id, h)) { Images.attend(id, h).then(ok => { if (ok && c.isConnected) this.portrait(c); }); return; }
     const r = Math.min(window.devicePixelRatio || 1, 2), w = c.clientWidth || 60, H = c.clientHeight || 60, z = +(c.dataset.z || 1), C = CADRES[id]; c.width = Math.round(w * r); c.height = Math.round(H * r);
-    const g = c.getContext('2d'), s = Math.min(c.width / 400, c.height / 330) * z, y = Math.min(0, c.height * (+(c.dataset.y || .5)) - (C.cy + 18) * s); g.setTransform(s, 0, 0, s, c.width * (+(c.dataset.x || .5)) - C.cx * s, y); dessinePortrait(g, id, h);
+    const g = c.getContext('2d'), mx = +(c.dataset.x || .5), s = Math.max(Math.min(c.width / 400, c.height / 330) * z, mx === .5 ? c.width / 400 : 0), y = Math.min(0, c.height * (+(c.dataset.y || .5)) - (C.cy + 18) * s); g.setTransform(s, 0, 0, s, mx === .5 ? clamp(c.width / 2 - C.cx * s, c.width - 400 * s, 0) : Math.max(c.width * mx - C.cx * s, c.width - 400 * s), y); dessinePortrait(g, id, h);
     if (c.dataset.ombre) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#4a4039'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
   },
   figure(c) { const r = Math.min(window.devicePixelRatio || 1, 2); c.width = c.clientWidth * r; c.height = c.clientHeight * r; dessineGeste(c.getContext('2d'), c.dataset.fig, c.width, c.height); },

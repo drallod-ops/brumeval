@@ -22,7 +22,7 @@ const Titre = {
   occupe: false, t: 0, pet: [], tr: null, f: null,
   entre() { Son.musique('titre', 1); this.fond(); this.R = hasard(9); if (!this.pet.length) for (let i = 0; i < 15; i++) this.pet.push(this.petale(true)); this.traces = []; this.moities = []; this.menu(); },
   petale(p) { const R = this.R || Math.random; return { x: R() * 460 - 20, y: p ? R() * Ecran.VH : -14, s: 4.4 + R() * 4.6, a: R() * 6, va: (R() - .5) * 4, v: 34 + R() * 34, ph: R() * 6 }; },
-  mes() { const H = Ecran.VH; const s = Math.min(1.16, H * .53 / 410); return { H, sx: 226, sy: H * .285 + 128 * s, sr: Math.min(150, 148 * s), ps: s, py: H * .285 - 62 * s }; },
+  mes() { const H = Ecran.VH; const s = Math.min(1.16, H * .53 / 410); return { H, sx: 226, sy: H * .285 + 128 * s, sr: Math.min(150, 148 * s), ps: s, py: H * .285 - 30 * s }; },
   fond() {
     const { H, sx, sy, sr } = this.mes(), E = Ecran.ech, c = toile(400 * E, H * E), g = c.g, R = hasard(21); g.setTransform(E, 0, 0, E, 0, 0);
     const d = g.createLinearGradient(0, 0, 0, H * .66); d.addColorStop(0, '#8e0f1a'); d.addColorStop(.45, '#cf241f'); d.addColorStop(1, '#f0683a'); g.fillStyle = d; g.fillRect(0, 0, 400, H); texture(g, 400, H);
