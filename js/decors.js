@@ -24,8 +24,12 @@ function peinsLieu(id, VH, H, ech, graine) {
   const enc = L.encre, w2 = W + M * 2;
   /* Ciel */
   let d = g.createLinearGradient(0, -M, 0, H + 10); d.addColorStop(0, L.ciel[0]); d.addColorStop(1, L.ciel[1]); g.fillStyle = d; g.fillRect(-M, -M, w2, H + M + 20);
+  /* Ciel peint : bancs de nuages taillés à la brosse, ombre, corps, lumière */
+  if (NUEES[id]) { const Q = hasard(graineTexte(id) + 5); for (const [y, h, a] of [[.1, .3, .8], [.36, .3, .85], [.62, .26, .9]]) { const s = Q.signe(), x0 = 200 + s * Q.entre(70, 150); nuees(g, x0, H * y + 8, Q.entre(120, 180), H * h, Q, NUEES[id], a); if (Q() < .7) nuees(g, 400 - x0 + Q.entre(-20, 20), H * (y + .1), Q.entre(50, 90), H * h * .5, Q, NUEES[id], a * .8); } }
   const sol = () => {
     const q = g.createLinearGradient(0, H, 0, VH); q.addColorStop(0, L.sol[0]); q.addColorStop(1, L.sol[1]); g.fillStyle = q; g.fillRect(-M, H, w2, VH - H + M);
+    /* Grands pans d'ombre en biais, comme une lumière rasante de planche */
+    if (id !== 'blanc') { const Q = hasard(77); g.save(); g.beginPath(); g.rect(-M, H, w2, VH - H + M); g.clip(); for (let i = 0; i < 6; i++) { const x = -160 + i * 108 + Q.entre(-20, 20), l = Q.entre(20, 58); g.fillStyle = rgba(melange(enc, '#2a2060', .4), Q.entre(.05, .1)); g.beginPath(); g.moveTo(x + 150, H); g.lineTo(x + 150 + l * .5, H); g.lineTo(x - 60 + l * 2, VH + M); g.lineTo(x - 60, VH + M); g.closePath(); g.fill(); } g.restore(); }
     brume(g, W, H + 4, 26, L.brume, .75, 7);
   };
   const semis = (n, fn) => { for (let i = 0; i < n; i++) { const y = lerp(H + 26, VH, Math.pow(R(), .8)), p = (y - H) / (VH - H); fn(R.entre(-6, 406), y, p, i); } };
@@ -124,6 +128,19 @@ function peinsLieu(id, VH, H, ech, graine) {
   return { fond: f.c, eclat: e.c, marge: M };
 }
 
+/* ombre, corps, lumière */
+const NUEES = {
+  pavillon: ['#4a0f14', '#8c2618', '#e2602c'], bambous: ['#2a7565', '#58a98a', '#a4dab0'], temple: ['#b0602a', '#e09844', '#ffdf9c'], jardin: ['#2c1c56', '#5c3c8c', '#a97cc6'], arene: ['#5a97c0', '#a4cde2', '#ffffff'],
+  glace: ['#1c4774', '#3c78a4', '#8cc2dc'], culte: ['#1c070c', '#520e15', '#a8241a'], prunier: ['#ac4460', '#e28c92', '#ffdccf']
+};
+function nuees(g, x, y, l, h, R, c, a = 1) {
+  /* Un banc : des bouffées de tailles inégales qui se chevauchent, base plate, crête éclairée */
+  const B = []; for (let i = 0; i < 15; i++) { const u = i / 14 * 2 - 1, k = Math.sqrt(1 - u * u * .9); B.push([x + u * l, y + h * .12 * (1 - k), h * R.entre(.24, .62) * k + 3]); }
+  const P = B.map(() => Array.from({ length: 13 }, () => R.entre(.88, 1.1)));
+  g.save(); g.globalAlpha = a; g.beginPath(); g.rect(x - l * 2, y - h * 2, l * 4, h * 2.22); g.clip();
+  for (let q = 0; q < 3; q++) { g.fillStyle = c[q]; g.beginPath(); B.forEach(([bx, by, r], i) => { if (q === 2 && r < h * .3) return; const k = [1, .9, .66][q], X = bx + r * .14 * q, Y = by - r * [0, .02, .26][q]; for (let j = 0; j <= 13; j++) { const t = j / 13 * TAU, m = r * k * P[i][j % 13], px = X + Math.cos(t) * m * 1.35, py = Y + Math.sin(t) * m * (Math.sin(t) > 0 ? [.5, .12, .1][q] : .95); j ? g.lineTo(px, py) : g.moveTo(px, py); } }); g.fill('nonzero'); }
+  g.restore();
+}
 function dalles(g, H, VH, c, R) {
   g.save(); g.strokeStyle = c; g.lineWidth = 1.1; const n = 11, ys = []; for (let i = 0; i <= n; i++) ys.push(lerp(H + 8, VH + 14, Math.pow(i / n, 1.55)));
   for (let i = 0; i < n; i++) { const y0 = ys[i], y1 = ys[i + 1], p0 = (y0 - H) / (VH - H), p1 = (y1 - H) / (VH - H); g.globalAlpha = lerp(.4, 1, p0); g.beginPath(); g.moveTo(-14, y0 + R.entre(-1, 1)); g.lineTo(414, y0 + R.entre(-1, 1)); const l = 62, dec = (i % 2) * l / 2; for (let x = -8; x <= 8; x++) { const u = x * l + dec; g.moveTo(200 + u * lerp(.62, 1.15, p0), y0); g.lineTo(200 + u * lerp(.62, 1.15, p1), y1); } g.stroke(); }

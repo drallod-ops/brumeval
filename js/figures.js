@@ -7,7 +7,7 @@
 /* Costumes. Les ennemis sont en encre diluée, le héros en encre noire :
    il reste toujours la tache la plus sombre de l'écran. */
 const COSTUMES = {
-  yun:      { robe: '#1c1614', col: '#f6f0e2', ceint: '#cf2a27', pant: '#2c2420', peau: '#f4dfc8', chev: '#15100e', coiffe: 'queue', manche: 1, arme: 'encre', echarpe: '#d3262a' },
+  yun:      { robe: '#2b2733', col: '#f4efe8', ceint: '#cf2a27', pant: '#231f2a', peau: '#f4dac2', chev: '#17131c', coiffe: 'queue', manche: 1, arme: 'encre', echarpe: '#d3262a' },
   hyeun:    { robe: '#b9832b', col: '#7a4a14', ceint: '#5c3210', pant: '#4a2f16', peau: '#e2b98d', chev: '#2a1c12', coiffe: 'chauve', manche: .7, arme: 'baton', carrure: 1.32, taille: 1.1, collier: '#5c2412' },
   soha:     { robe: '#1f5a45', col: '#e8dfc2', ceint: '#c9a227', pant: '#143b2e', peau: '#f6e2cf', chev: '#1a1216', coiffe: 'epingles', manche: 1.25, arme: 'aiguilles', femme: 1, carrure: .88 },
   ryeon:    { robe: '#dfeaf2', col: '#6fa6c8', ceint: '#3c6f98', pant: '#9fbdd0', peau: '#fbeee4', chev: '#f2f5f8', coiffe: 'long', manche: 1.2, arme: 'epee', femme: 1, carrure: .88 },
@@ -33,7 +33,7 @@ const COSTUMES = {
   capitaine:{ robe: '#2a2630', col: '#8b1e22', ceint: '#c22a2a', pant: '#1f1c24', peau: '#d8c3ac', chev: '#15131a', coiffe: 'queue', manche: .8, arme: 'sabre', voile: '#8b1e22', carrure: 1.12, taille: 1.2, cape: '#8b1e22' },
   sanglier: { robe: '#6b3f28', col: '#d8b98a', ceint: '#2a1a12', pant: '#3f2a1c', peau: '#c98f60', chev: '#1c120c', coiffe: 'hirsute', manche: 0, arme: 'haches', carrure: 1.75, taille: 1.35, barbe: '#1c120c', fourrure: '#4a3120' },
   namgung:  { robe: '#e9eef4', col: '#2f4f86', ceint: '#2f4f86', pant: '#8fa2ba', peau: '#f6dfc8', chev: '#16141a', coiffe: 'couronne', manche: 1.2, arme: 'epee', taille: 1.18, cape: '#2f4f86' },
-  cheonma:  { robe: '#191216', col: '#b01e26', ceint: '#c9a227', pant: '#120c10', peau: '#ecd2bd', chev: '#0e0a0c', coiffe: 'long', manche: 1.3, arme: 'noire', carrure: 1.2, taille: 1.32, cape: '#7d1219', cornes: '#c9a227' },
+  cheonma:  { robe: '#241821', col: '#b01e26', ceint: '#c9a227', pant: '#120c10', peau: '#ecd2bd', chev: '#0e0a0c', coiffe: 'long', manche: 1.3, arme: 'noire', carrure: 1.2, taille: 1.32, cape: '#7d1219', cornes: '#c9a227' },
   ju:       { robe: '#fbf8f0', col: '#cbbf9f', ceint: '#c9a227', pant: '#e6dfcc', peau: '#f4dfc8', chev: '#e9e6de', coiffe: 'couronne', manche: 1.35, arme: 'epee', carrure: 1.1, taille: 1.28, cape: '#e8e0ca', barbe: '#efece4' },
   /* Compagnons et figurants */
   ho:       { robe: '#6e675c', col: '#e6dcc6', ceint: '#3a352e', pant: '#4a453d', peau: '#eccfb0', chev: '#e8e4da', coiffe: 'chignon', manche: 1.2, arme: 'mains', barbe: '#efece4', taille: .95 }
@@ -82,7 +82,7 @@ function os(g, ax, ay, bx, by, ra, rb) {
 
 /* Dessine un personnage. o : { uni (silhouette d'une couleur), eclat 0..1, lumiere } */
 function dessineFigure(g, s, p, o = {}) {
-  const U = o.uni, C = U ? () => U : c => c, K = s.carrure || 1, trace = U ? U : '#17120f';
+  const U = o.uni, C = U ? () => U : c => c, K = s.carrure || 1, trace = U ? U : '#0f0b11';
   const T = 19 * (s.femme ? .96 : 1), sl = Math.sin(p.lean), cl = Math.cos(p.lean);
   const hx = p.hx, hy = p.hy, nx = hx + sl * T, ny = hy - cl * T;
   g.save(); if (p.rot) { g.translate(0, -24); g.rotate(p.rot); g.translate(0, 24); }
@@ -93,23 +93,28 @@ function dessineFigure(g, s, p, o = {}) {
     const f = p.evas; g.beginPath(); g.moveTo(nx - 4 * K, ny + 1); g.quadraticCurveTo(hx - 13 * K + f * .7, hy - 2, hx - 15 * K + f * 1.5, -5);
     g.lineTo(hx - 9 * K + f * 1.5, -8); g.lineTo(hx - 3 + f, -4); g.quadraticCurveTo(hx + 1, hy, nx + 3, ny + 2); g.closePath(); plein(s.cape);
   }
+  const cerne = (...q) => { if (U) return; g.beginPath(); for (const [a, b, c, d, r1, r2] of q) os(g, a, b, c, d, r1 + 1.15, r2 + 1.15); g.fillStyle = trace; g.fill(); };
+  const pan = (P, c) => { if (U) return; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = c; g.fill(); };
+  const R1 = melange(s.robe, '#22183a', .42), R2 = melange(s.robe, '#0b0714', .68), RL = melange(s.robe, '#ffffff', .22);
   const jambe = (fx, fy, c, ep) => {
-    const k = genou(hx + ep, hy + 1, fx, fy - 2, 14.5, 14, -1);
+    const k = genou(hx + ep, hy + 1, fx, fy - 2, 14.5, 14, -1); cerne([hx + ep, hy + 1, k.kx, k.ky, 4.6 * K, 3.7 * K], [k.kx, k.ky, k.ex, k.ey, 3.7 * K, 2.5 * K]);
     g.beginPath(); os(g, hx + ep, hy + 1, k.kx, k.ky, 4.6 * K, 3.7 * K); g.fillStyle = C(c); g.fill();
     g.beginPath(); os(g, k.kx, k.ky, k.ex, k.ey, 3.7 * K, 2.5 * K); g.fill();
-    g.beginPath(); g.ellipse(k.ex + 2.2, k.ey + .7, 4.8, 2.3, 0, 0, TAU); g.fillStyle = C('#1c1613'); g.fill();
+    if (!U) { g.lineWidth = 2.1 * K; g.strokeStyle = melange(c, '#0b0714', .5); g.beginPath(); g.moveTo(hx + ep - 1.8 * K, hy + 3); g.lineTo(k.kx - 1.7 * K, k.ky); g.lineTo(k.ex - 1.1 * K, k.ey - 1); g.stroke(); g.lineWidth = .9; g.strokeStyle = melange(c, '#ffffff', .25); g.beginPath(); g.moveTo(k.kx + 2 * K, k.ky + 2); g.lineTo(k.ex + 1.3 * K, k.ey - 4); g.stroke(); g.strokeStyle = trace; g.lineWidth = 1.15; }
+    pan([[k.ex - 3.4, k.ey - 5], [k.ex + 3.2, k.ey - 5], [k.ex + 3.6, k.ey - 2], [k.ex - 3, k.ey - 2]], '#e4ddd4');
+    g.beginPath(); g.moveTo(k.ex - 3.4, k.ey - 2.6); g.lineTo(k.ex + 3.2, k.ey - 2.4); g.lineTo(k.ex + 8.2, k.ey + 1.4); g.lineTo(k.ex + 7.4, k.ey + 3); g.lineTo(k.ex - 3.6, k.ey + 3); g.closePath(); g.fillStyle = C('#15101a'); g.fill();
   };
   const large = s.manche ?? .7;
   const bras = (mx, my, dx, avant) => {
-    const sx = nx + dx, sy = ny + 3, k = genou(sx, sy, sx + mx, sy + my, 10.5, 10.5, avant ? 1 : 1);
+    const sx = nx + dx, sy = ny + 3, k = genou(sx, sy, sx + mx, sy + my, 10.5, 10.5, avant ? 1 : 1); cerne([sx, sy, k.kx, k.ky, 3.7 * K, 3.2 * K]);
     g.beginPath(); os(g, sx, sy, k.kx, k.ky, 3.7 * K, 3.2 * K); g.fillStyle = C(large > 0 ? (avant ? s.robe : melange(s.robe, '#000000', .22)) : s.peau); g.fill();
     if (large > 0) {
       const l = Math.hypot(k.ex - k.kx, k.ey - k.ky) || 1, ux = (k.ex - k.kx) / l, uy = (k.ey - k.ky) / l, w = 2.8 + large * 3.4;
       g.beginPath(); g.moveTo(k.kx - uy * 3.1 * K, k.ky + ux * 3.1 * K); g.lineTo(k.ex - uy * w * .75 - ux * 1.5, k.ey + ux * w * .75 - uy * 1.5 + large * 2.6);
       g.lineTo(k.ex + uy * w * .55 - ux * 2, k.ey - ux * w * .55 - uy * 2); g.lineTo(k.kx + uy * 3.1 * K, k.ky - ux * 3.1 * K); g.closePath();
-      g.fill(); if (!U) { g.lineWidth = .8; g.strokeStyle = rgba('#17120f', .7); g.stroke(); g.strokeStyle = trace; g.lineWidth = 1.15; }
-    } else { g.beginPath(); os(g, k.kx, k.ky, k.ex, k.ey, 3.3 * K, 2.6 * K); g.fill(); }
-    g.beginPath(); g.arc(k.ex, k.ey, 2.5, 0, TAU); g.fillStyle = C(s.peau); g.fill();
+      g.fill(); if (!U) { g.lineWidth = 1.3; g.stroke(); pan([[k.kx - uy * .4, k.ky + ux * .4], [k.ex - uy * w * .2 - ux * 3, k.ey + ux * w * .2 - uy * 3], [k.ex - uy * w * .68 - ux * 1.6, k.ey + ux * w * .68 - uy * 1.6 + large * 2.4], [k.kx - uy * 2.6 * K, k.ky + ux * 2.6 * K]], avant ? R1 : R2); g.lineWidth = 1.15; }
+    } else { cerne([k.kx, k.ky, k.ex, k.ey, 3.3 * K, 2.6 * K]); g.fillStyle = C(s.peau); g.beginPath(); os(g, k.kx, k.ky, k.ex, k.ey, 3.3 * K, 2.6 * K); g.fill(); pan([[sx - 2 * K, sy + 1], [k.kx - 1.4 * K, k.ky + 2.6 * K], [k.ex, k.ey + 2.2 * K], [k.kx, k.ky + .4]], melange(s.peau, '#4b2a4a', .42)); pan([[k.ex - 5, k.ey - 2.6 * K], [k.ex - 1.6, k.ey - 2.6 * K], [k.ex - 1.6, k.ey + 2.6 * K], [k.ex - 5, k.ey + 2.6 * K]], '#241a26'); }
+    if (!U) { g.beginPath(); g.arc(k.ex, k.ey, 3.4, 0, TAU); g.fillStyle = trace; g.fill(); } g.beginPath(); g.arc(k.ex, k.ey, 2.5, 0, TAU); g.fillStyle = C(s.peau); g.fill();
     return k;
   };
   const deux = s.arme === 'baton' || s.arme === 'lance' || s.arme === 'masse' || s.arme === 'glaive';
@@ -120,7 +125,8 @@ function dessineFigure(g, s, p, o = {}) {
   /* Torse */
   g.beginPath(); g.moveTo(nx - 5.6 * K, ny + 2.4); g.quadraticCurveTo(nx, ny - 1.4, nx + 5.4 * K, ny + 2.4);
   g.quadraticCurveTo(lerp(nx, hx, .5) + 6.6 * K, lerp(ny, hy, .5), hx + (s.femme ? 4.1 : 5.4) * K, hy); g.lineTo(hx - (s.femme ? 4.1 : 5.4) * K, hy);
-  g.quadraticCurveTo(lerp(nx, hx, .5) - 6.8 * K, lerp(ny, hy, .5), nx - 5.6 * K, ny + 2.4); plein(s.robe, false);
+  g.quadraticCurveTo(lerp(nx, hx, .5) - 6.8 * K, lerp(ny, hy, .5), nx - 5.6 * K, ny + 2.4); if (!U) { g.lineWidth = 3; g.stroke(); g.lineWidth = 1.15; } plein(s.robe, false);
+  pan([[nx - 5.4 * K, ny + 2.4], [nx - 1.4 * K, ny + 1], [lerp(nx, hx, .4) - 3.4 * K, lerp(ny, hy, .4)], [hx - 1.6 * K, hy], [hx - 5.2 * K, hy], [lerp(nx, hx, .5) - 6 * K, lerp(ny, hy, .5)]], R1);
   /* Pans de la robe */
   const f = p.evas, pli = s.arme === 'mains' && !s.barbe ? 3 : 0;
   g.beginPath(); g.moveTo(hx - 5.2 * K, hy - 3); g.lineTo(hx + 5.2 * K, hy - 3);
@@ -128,18 +134,20 @@ function dessineFigure(g, s, p, o = {}) {
   g.quadraticCurveTo(hx + 7.5 * K, hy + 6, hx * .6 + ex + f * .4, yb - 1); g.lineTo(hx * .6 + ex * .45 + f * .55, yb + 2.6); g.lineTo(hx * .6 + 1 + f * .6, yb - 2.8); g.lineTo(hx * .6 + ix * .4 + f * .9, yb + 3.2);
   g.lineTo(hx * .6 + ix + f * 1.25, yb + .5); g.quadraticCurveTo(hx - 8 * K + f * .3, hy + 5, hx - 5.2 * K, hy - 3); g.closePath(); plein(s.robe, false);
   if (!U) {
-    g.strokeStyle = rgba('#17120f', .75); g.lineWidth = .9; g.stroke();
-    /* Plis clairs, col croisé */
-    g.strokeStyle = melange(s.robe, '#ffffff', .2); g.lineWidth = .8; g.beginPath(); g.moveTo(hx - 2, hy + 1); g.quadraticCurveTo(hx - 4 + f * .3, hy + 8, hx * .6 + ix * .6 + f, yb); g.moveTo(hx + 2.5, hy + 1); g.quadraticCurveTo(hx + 4, hy + 8, hx * .6 + ex * .62 + f * .45, yb); g.stroke();
-    g.strokeStyle = s.col; g.lineWidth = 1.9; g.beginPath(); g.moveTo(nx - 2.4, ny + .6); g.lineTo(lerp(nx, hx, .42) + 2.4, lerp(ny, hy, .42)); g.moveTo(nx + 3.4, ny + .9); g.lineTo(lerp(nx, hx, .62) - 1.6, lerp(ny, hy, .62)); g.stroke();
+    g.lineWidth = 1.5; g.stroke(); const bx = hx * .6;
+    /* Pans d'ombre taillés, arête de lumière, col croisé */
+    pan([[hx - 5 * K, hy - 2], [hx - 1.4, hy - 1], [bx + ix * .5 + f * .8, yb - 1.6], [bx + ix * .7 + f, yb + 1.4], [bx + ix + f * 1.2, yb - .4], [hx - 6.4 * K + f * .3, hy + 6]], R1);
+    pan([[hx - 3.4 * K, hy], [hx - 1.6 * K, hy], [bx + ix * .42 + f * .8, yb + 1.6], [bx + ix * .7 + f, yb - .4]], R2); pan([[hx + 2.2, hy], [hx + 3.6, hy], [bx + ex * .56 + f * .5, yb + .6], [bx + ex * .24 + f * .56, yb - .8]], R1);
+    pan([[hx + 4.4 * K, hy], [hx + 6 * K, hy + 5], [bx + ex * .9 + f * .4, yb - 2], [bx + ex * .74 + f * .44, yb - 1]], RL);
+    g.lineCap = 'butt'; for (const [w, c] of [[4, trace], [2.4, s.col]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(nx + 3.4, ny + .4); g.lineTo(lerp(nx, hx, .62) - 2, lerp(ny, hy, .62)); g.stroke(); g.beginPath(); g.moveTo(nx - 2.8, ny + .2); g.lineTo(lerp(nx, hx, .72) + 3.4, lerp(ny, hy, .72)); g.stroke(); } g.lineCap = 'round'; g.strokeStyle = trace; g.lineWidth = 1.15;
   }
-  if (s.fourrure) { g.beginPath(); for (let i = 0; i < 9; i++) { const u = i / 8, x = lerp(nx - 9 * K, nx + 8 * K, u), y = ny + 2 - Math.sin(u * Math.PI) * 3; g.moveTo(x, y); g.arc(x, y, 3.6, 0, TAU); } g.fillStyle = C(s.fourrure); g.fill(); }
+  if (s.fourrure) for (const [e, c] of [[1.3, trace], [0, s.fourrure]]) { if (U && e) continue; g.beginPath(); for (let i = 0; i < 9; i++) { const u = i / 8, x = lerp(nx - 9 * K, nx + 8 * K, u), y = ny + 1 - Math.sin(u * Math.PI) * 4; g.moveTo(x - 3.4 - e, y - 2 - e); g.lineTo(x + 3.4 + e, y - 2 - e); g.lineTo(x + (u - .5) * 8, y + 8 + e * 2); g.closePath(); } g.fillStyle = C(c); g.fill(); }
   /* Ceinture */
-  g.beginPath(); os(g, hx - 5 * K, hy - 3.4, hx + 5 * K, hy - 3.4, 2, 2); g.fillStyle = C(s.ceint); g.fill();
+  cerne([hx - 5 * K, hy - 3.4, hx + 5 * K, hy - 3.4, 1.9, 1.9]); g.beginPath(); os(g, hx - 5 * K, hy - 3.4, hx + 5 * K, hy - 3.4, 2, 2); g.fillStyle = C(s.ceint); g.fill(); pan([[hx - 6 * K, hy - 3.6], [hx, hy - 3], [hx, hy - 1.5], [hx - 6 * K, hy - 1.6]], melange(s.ceint, '#1a0a1a', .5));
   if (s.collier) { g.fillStyle = C(s.collier); for (let i = 0; i < 9; i++) { const u = i / 8 * Math.PI, x = nx + Math.cos(u) * 6 * K, y = ny + 2 + Math.sin(u) * 10; g.beginPath(); g.arc(x, y, 1.5, 0, TAU); g.fill(); } }
   if (s.arme === 'tambour') { g.beginPath(); g.ellipse(hx + 11, hy - 5, 5, 9, .1, 0, TAU); g.fillStyle = C('#b0432e'); g.fill(); if (!U) g.stroke(); g.beginPath(); g.ellipse(hx + 13.5, hy - 5, 3.2, 8, .1, 0, TAU); g.fillStyle = C('#efdcb6'); g.fill(); }
   /* Tête */
-  tete(g, s, nx + sl * 2, ny - 7.4, p.lean * .55 + p.tete, C, U, o);
+  tete(g, s, nx + sl * 2.6, ny - 8, p.lean * .55 + p.tete, C, U, o);
   /* Bras avant et arme */
   if (deux) { const k = bras(p.gx * .4 + 9, p.gy * .4 + 5, -1, false); }
   const md = bras(p.mx, p.my, 2.2 * K, true);
@@ -148,17 +156,21 @@ function dessineFigure(g, s, p, o = {}) {
 }
 
 function tete(g, s, x, y, a, C, U, o) {
-  g.save(); g.translate(x, y); g.rotate(a); const c = s.coiffe, r = 6.3;
-  if (c === 'long' || c === 'hirsute') { g.beginPath(); g.moveTo(-1, -7.5); g.quadraticCurveTo(-10.5, -6, -9, 4); g.lineTo(-10.5, c === 'long' ? 15 : 7); g.lineTo(-5.5, c === 'long' ? 13 : 5); g.lineTo(-2, 6); g.closePath(); g.fillStyle = C(s.chev); g.fill(); }
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(1.17, 1.17); const c = s.coiffe, noir = '#0f0b11', poly = (P, k) => { g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); if (k) { g.fillStyle = k; g.fill(); } }, trait2 = w => { if (!U) { g.lineWidth = w; g.strokeStyle = noir; g.stroke(); } }, clairC = rgb(s.chev)[1] > 120, HL = melange(s.chev, clairC ? '#ffffff' : '#8f8cab', clairC ? .7 : .34);
+  if (c === 'long' || c === 'hirsute') { g.beginPath(); g.moveTo(-1, -7.5); g.quadraticCurveTo(-10.5, -6, -9, 4); g.lineTo(-10.5, c === 'long' ? 15 : 7); g.lineTo(-5.5, c === 'long' ? 13 : 5); g.lineTo(-2, 6); g.closePath(); trait2(1.6); g.fillStyle = C(melange(s.chev, '#1a1430', .3)); g.fill(); }
   /* Visage : menton en avant */
-  g.beginPath(); g.moveTo(-4.6, -3); g.quadraticCurveTo(-4.8, 4, .4, 6.6); g.quadraticCurveTo(3.4, 7.4, 4.6, 4.2); g.quadraticCurveTo(6.4, 1.2, 5.6, -3); g.quadraticCurveTo(2, -7.6, -4.6, -3); g.fillStyle = C(s.peau); g.fill();
-  if (!U) { g.lineWidth = .8; g.strokeStyle = rgba('#17120f', .85); g.stroke(); }
-  if (s.barbe) { g.beginPath(); g.moveTo(-2.6, 2.6); g.quadraticCurveTo(1, 5, 5.6, 2.4); g.lineTo(5.4, 9); g.lineTo(3, 15 * (s.fourrure ? .75 : 1)); g.lineTo(-1.4, 8.6); g.closePath(); g.fillStyle = C(s.barbe); g.fill(); }
-  if (s.voile && c !== 'voile' && c !== 'mandarin' && c !== 'cornes') { g.beginPath(); g.moveTo(-4.6, .6); g.lineTo(6.2, .2); g.lineTo(5, 5.4); g.lineTo(.6, 8.4); g.lineTo(-4, 4.6); g.closePath(); g.fillStyle = C(s.voile); g.fill(); }
+  poly([[-4.8, -5], [-4.7, 1.2], [-3, 4.8], [.6, 7.5], [3, 7.3], [5, 4], [5.9, .8], [5.2, -1.2], [5.8, -5]]); trait2(1.9); g.fillStyle = C(s.peau); g.fill();
+  if (!U) { const o1 = melange(s.peau, '#54304e', .4), o2 = melange(s.peau, '#2c1a36', .62); poly([[-4.8, -5], [-1.6, -5], [-2.6, 0], [-1.2, 3.6], [1.2, 7.4], [.4, 7.4], [-3, 4.8], [-4.7, 1.2]], o1); poly([[-4.8, -5], [5.8, -5], [5.6, -3.4], [3, -2.6], [1, -3.2], [-3, -2.2], [-4.7, -1]], o2); poly([[3, -.6], [4.1, 2.2], [2.9, 2.6]], o1); }
+  if (s.barbe) { g.beginPath(); g.moveTo(-2.6, 2.6); g.quadraticCurveTo(1, 5, 5.6, 2.4); g.lineTo(5.4, 9); g.lineTo(3, 15 * (s.fourrure ? .75 : 1)); g.lineTo(-1.4, 8.6); g.closePath(); trait2(1.6); g.fillStyle = C(s.barbe); g.fill(); if (!U) poly([[-2.4, 3], [.6, 4.6], [1.4, 8], [2.6, 14 * (s.fourrure ? .75 : 1)], [-1.2, 8.4]], melange(s.barbe, '#1a1430', .4)); }
+  if (s.voile && c !== 'voile' && c !== 'mandarin' && c !== 'cornes') { g.beginPath(); g.moveTo(-4.6, .6); g.lineTo(6.2, .2); g.lineTo(5, 5.4); g.lineTo(.6, 8.4); g.lineTo(-4, 4.6); g.closePath(); trait2(1.4); g.fillStyle = C(s.voile); g.fill(); if (!U) poly([[-4.6, .6], [-1, .6], [.4, 8], [-4, 4.6]], melange(s.voile, '#0b0714', .5)); }
   /* Regard */
-  if (!U) { g.strokeStyle = '#17120f'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(1.2, -1.2); g.lineTo(5, -.7); g.stroke(); if (o.regard) { g.fillStyle = o.regard; g.beginPath(); g.arc(3.4, -.4, 1.5, 0, TAU); g.fill(); } }
+  if (!U) {
+    poly([[-1.5, -.9], [1.5, -.7], [1.1, .5], [-1.1, .4]], '#efe7ea'); poly([[3.7, -.6], [5.6, -.8], [5.2, .5], [3.9, .5]], '#efe7ea'); g.fillStyle = o.regard || noir; g.beginPath(); g.arc(.5, -.2, .75, 0, TAU); g.arc(4.9, -.2, .7, 0, TAU); g.fill();
+    poly([[-2.2, -1.5], [1.9, -.7], [1.6, -.1], [-1.4, -.7]], noir); poly([[3.4, -.6], [6.1, -1.4], [5.7, -.5], [3.7, -.1]], noir); if (c !== 'chauve' || !s.femme) { poly([[-2.6, -3.4], [2, -1.9], [1.9, -1.2], [-2, -2.3]], clairC ? '#5a5e78' : noir); poly([[3.3, -1.8], [6.2, -3.4], [5.9, -2.2], [3.5, -1.1]], clairC ? '#5a5e78' : noir); }
+    if (!s.voile && !s.barbe) { g.strokeStyle = s.femme ? '#a02430' : noir; g.lineWidth = s.femme ? 1.1 : .7; g.beginPath(); g.moveTo(1.5, 4.7); g.lineTo(4, 4.5); g.stroke(); } if (o.regard) lavis(g, 3, 0, 7, 4, o.regard, .8);
+  }
   g.fillStyle = C(s.chev);
-  const calotte = () => { g.beginPath(); g.moveTo(5.9, -3.2); g.quadraticCurveTo(5, -8.8, -1, -8.6); g.quadraticCurveTo(-8, -8, -7, .4); g.quadraticCurveTo(-6, 3.4, -4.2, 3); g.quadraticCurveTo(-4.6, -1, -2.2, -2.8); g.quadraticCurveTo(1.4, -3.2, 5.9, -3.2); g.fill(); };
+  const calotte = () => { poly([[6.3, -2.6], [6.6, -6], [3.4, -9.4], [-1.4, -9.8], [-6, -8], [-8, -3.6], [-7.2, 1.4], [-5, 4.4], [-4.8, 0], [-3.4, -1.4], [-3, 1.2], [-1.2, -3.2], [.4, -1.8], [1.6, -4], [3.4, -2.2], [4, -4.2]]); trait2(1.7); g.fillStyle = C(s.chev); g.fill(); if (!U) { g.strokeStyle = HL; g.lineWidth = .8; g.beginPath(); g.moveTo(-5.4, -6); g.lineTo(-6, -2.6); g.moveTo(-3, -7.8); g.lineTo(-3.8, -4.6); g.moveTo(-.4, -8.4); g.lineTo(-.6, -5.4); g.moveTo(2.4, -8); g.lineTo(3, -5.4); g.stroke(); g.fillStyle = s.chev; } };
   if (c === 'queue') { calotte(); g.beginPath(); g.arc(-5.6, -8, 2.9, 0, TAU); g.fill(); g.beginPath(); g.moveTo(4.6, -4); g.lineTo(6.4, 1.6); g.lineTo(3, -2.6); g.fill(); }
   else if (c === 'chignon') { calotte(); g.beginPath(); g.arc(-2.4, -10.6, 3.1, 0, TAU); g.fill(); g.fillStyle = C(s.ceint); g.fillRect(-4.6, -9.4, 4.6, 1.4); }
   else if (c === 'epingles') { calotte(); g.beginPath(); g.arc(-4.6, -8.2, 4.2, 0, TAU); g.arc(-7.4, -3.6, 3.4, 0, TAU); g.fill(); g.strokeStyle = C(s.ceint); g.lineWidth = 1.2; g.beginPath(); g.moveTo(-10, -13); g.lineTo(1, -6.6); g.moveTo(-12, -7.4); g.lineTo(0, -9); g.stroke(); }
@@ -267,6 +279,6 @@ function animeRubans(a, dt, vent) {
 }
 function dessineRubans(g, a, uni) {
   if (!a.rubans) return; const E = a.ech || 1;
-  for (const r of a.rubans) if (r.p) trait(g, courbe(r.p, 3), [r.w * E * .75, r.w * E, r.w * E * .35], uni || r.color);
+  for (const r of a.rubans) if (r.p) { const P = courbe(r.p, 3), w = r.w * E; if (!uni) trait(g, P, [w * .75 + 2.2 * E, w + 2.2 * E, w * .3 + 1.6 * E], '#0f0b11'); trait(g, P, [w * .75, w, w * .3], uni || r.color); if (!uni) trait(g, P.map(q => ({ x: q.x, y: q.y + w * .22 })), [w * .3, w * .42, .3], melange(r.color, '#140a1e', .5)); }
 }
 function poseVers(p, cible, k) { for (const c of CLES_POSE) p[c] += (cible[c] - p[c]) * k; }

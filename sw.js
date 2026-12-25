@@ -1,7 +1,7 @@
 /* Le jeu sans réseau : tout est gardé sur le téléphone à la première visite.
    Après une modification, changer VERSION : c'est ce qui signale la nouveauté.
    Elle est téléchargée au lancement suivant, et jouée à celui d'après. */
-const VERSION = 'encre-20aa1d08';
+const VERSION = 'encre-13f7275a';
 const FICHIERS = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'js/base.js',
   'js/carnet.js', 'js/combat.js', 'js/decors.js', 'js/ecran.js', 'js/encre.js',

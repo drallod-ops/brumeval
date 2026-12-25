@@ -39,16 +39,18 @@ const typo = t => t.replace(/ ([?!:;»%])/g, '\u202f$1').replace(/« /g, '«\u20
 /* --------------------------------------------------------------------------
    Scène dialoguée
    -------------------------------------------------------------------------- */
+/* Bruitages dessinés */
+const BRUITS = { rire: ['HA', 'HA'], colere: ['GRR'], surpris: ['!?'] };
 class SceneRecit {
   constructor(o) { this.o = o; this.L = []; this.pile(o.s); this.i = -1; this.t = 0; this.pt = 0; this.cote = 1; this.fond = new SceneFond(o.lieu, { voile: 0 }); this.noir = 0; this.noirA = 0; this.blanc = o.blanc0 ? 1 : 0; this.blancA = this.blanc; this.flash = 0; this.sec = 0; }
   /* Déplie les passages conditionnels */
   pile(L, ou) { const R = []; const f = M => { for (const l of M) if (l.si) { if (l.si(Object.assign({ cycle: 0 }, S.histoire && S.histoire.choix, { cycle: S.histoire ? S.histoire.cycle : 0 }))) f(l.l); } else R.push(l); }; f(L); if (ou === undefined) this.L.push(...R); else this.L.splice(ou, 0, ...R); }
-  entre() { UI.montre(`<div class="toucher" data-a="avance" data-s="0"></div><button class="passer" data-a="passe">Passer</button><div class="dialogue" aria-live="polite"><b class="qui"></b><p class="dit"></p><i class="suite" aria-hidden="true"></i></div><div class="options"></div>`, { cl: 'recit' }); if (this.o.m === 'silence') Son.musique(null); else Son.musique(this.o.m || 'calme', 1); this.dia = $('.dialogue'); this.avance(); }
+  entre() { UI.montre(`<div class="toucher" data-a="avance" data-s="0"></div><button class="passer" data-a="passe">Passer</button><div class="dialogue" aria-live="polite"><svg class="queue" viewBox="0 0 60 44" aria-hidden="true"><path d="M8 44C16 30 14 16 4 2C26 10 42 24 50 44"/></svg><b class="qui"></b><p class="dit"></p><i class="suite" aria-hidden="true"></i></div><div class="options"></div>`, { cl: 'recit' }); if (this.o.m === 'silence') Son.musique(null); else Son.musique(this.o.m || 'calme', 1); this.dia = $('.dialogue'); this.avance(); }
   avance() {
     if (this.choixOuvert || this.fini) return; if (this.txt && this.n < this.txt.length) { this.n = this.txt.length; this.ecrit(); return; } if (this.i >= 0 && this.pt < .12) return;
     let l; for (;;) { l = this.L[++this.i]; if (!l) return this.termine(); if (l.fx) { this.effet(l.fx); if (l.fx === 'noir') { this.qui = null; this.dia.classList.add('cache'); this.att = .75; return; } if (l.fx === 'blanc') { this.qui = null; this.dia.classList.add('cache'); this.att = 1.5; return; } continue; } if (l.m) { Son.musique(l.m === 'silence' ? null : l.m, 1); continue; } break; }
     if (l.choix) return this.choisit(l.choix); this.dia.classList.remove('cache'); const [a, nom] = l[0].split('|'), [p, h] = a.split(':'); this.precedent = this.qui && this.qui.p !== p ? this.qui : null; const meme = this.qui && this.qui.p === p; if (p) { if (!meme) { this.cote = p === 'yun' ? 1 : -1; this.pt = 0; } else this.pt = Math.max(this.pt, .3); this.qui = { p, h: h || 'neutre' }; if (h === 'cri') { this.sec = 9; Son.fx('surprise'); } else if (h === 'colere') this.sec = 4; } else { this.qui = null; this.pt = .3; }
-    const q = this.dia.querySelector('.qui'); q.textContent = p ? (nom || NOMS[p] || p) : ''; this.dia.classList.toggle('recitant', !p); this.dia.classList.toggle('crie', h === 'cri'); this.txt = typo(l[1]); this.n = 0; this.nt = 0; const P = this.dia.querySelector('.dit'); P.innerHTML = '<span></span><span class="reste"></span>'; this.a = P.firstChild; this.b = P.lastChild; this.ecrit();
+    const q = this.dia.querySelector('.qui'); q.textContent = p ? (nom || NOMS[p] || p) : ''; this.dia.classList.toggle('recitant', !p); this.dia.classList.toggle('crie', h === 'cri'); this.dia.classList.toggle('gauche', this.cote < 0); this.txt = typo(l[1]); this.n = 0; this.nt = 0; const P = this.dia.querySelector('.dit'); P.innerHTML = '<span></span><span class="reste"></span>'; this.a = P.firstChild; this.b = P.lastChild; this.ecrit();
   }
   ecrit() { const t = this.txt, n = Math.min(t.length, Math.floor(this.n)); this.a.textContent = t.slice(0, n); this.b.textContent = t.slice(n); this.dia.classList.toggle('pret', n >= t.length); }
   choisit(L) { this.choixOuvert = L; const d = $('.options'); d.innerHTML = L.map((c, i) => btn('option:' + i, typo(c[0]), { s: 'tampon' })).join(''); d.classList.add('la'); this.dia.classList.remove('pret'); }
@@ -61,13 +63,30 @@ class SceneRecit {
     if (this.att > 0) { this.att -= dt; if (this.att <= 0) { this.noir = 0; this.pt = 1; this.avance(); } return; }
     if (this.txt && this.n < this.txt.length) { const av = Math.floor(this.n), ch = this.txt[av] || ''; this.n += dt * (/[.!?…]/.test(ch) ? 14 : ch === ',' ? 24 : 62); if (Math.floor(this.n) !== av) { if ((this.nt = (this.nt || 0) + 1) % 3 === 0 && this.qui) Son.fx('lettre', this.qui.p === 'encrier' ? .5 : this.qui.p === 'yun' ? 1.1 : .85); this.ecrit(); } }
   }
+  /* Une planche : page blanche, grande case, et la case de l'interlocuteur précédent en médaillon */
   dessine(g) {
-    const E = Ecran.ech, H = Ecran.VH; this.fond.dessine(g); g.setTransform(E, 0, 0, E, 0, 0); if (this.blancA > .01) { g.globalAlpha = this.blancA; g.fillStyle = '#fdfcf8'; g.fillRect(0, 0, 400, H); g.globalAlpha = 1; }
-    if (!this._deg || this._deg.h !== H) { const c = toile(8, 256), d = c.g.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, 'rgba(14,9,8,.42)'); d.addColorStop(.3, 'rgba(14,9,8,0)'); d.addColorStop(.62, 'rgba(14,9,8,.05)'); d.addColorStop(1, 'rgba(14,9,8,.9)'); c.g.fillStyle = d; c.g.fillRect(0, 0, 8, 256); this._deg = { c: c.c, h: H }; }
-    g.globalAlpha = 1 - this.blancA; g.drawImage(this._deg.c, 0, 0, 400, H); g.globalAlpha = 1;
-    const sx = this.sec ? (Math.random() - .5) * this.sec : 0, base = H - 118 - Ecran.sb; if (this.qui) { const q = this.qui, k = sortie(clamp(this.pt / .28, 0, 1)), im = Ecran.portrait(q.p, q.h), s = Math.min(1.12, (H - 250) / 470), r = 1 + .004 * Math.sin(this.t * 2), w = 400 * s * r, h = 470 * s * r; if (q.h === 'cri' && this.pt < 1.2) { g.save(); g.globalAlpha = .5 * (1 - this.pt / 1.2); g.fillStyle = '#fff'; const R = hasard(Math.floor(this.t * 14)); for (let i = 0; i < 22; i++) { const a = R() * TAU, x = 200 + this.cote * 16, y = base - h * .55; g.beginPath(); g.moveTo(x + Math.cos(a) * 190, y + Math.sin(a) * 230); g.lineTo(x + Math.cos(a - .02) * 620, y + Math.sin(a - .02) * 700); g.lineTo(x + Math.cos(a + .03) * 620, y + Math.sin(a + .03) * 700); g.fill(); } g.restore(); }
-      g.globalAlpha = clamp(this.pt / .16, 0, 1); g.drawImage(im, 200 - w / 2 + this.cote * (16 + (1 - k) * 90) + sx, base - h + 26 + (this.sec ? (Math.random() - .5) * this.sec : 0), w, h); g.globalAlpha = 1; }
+    const E = Ecran.ech, H = Ecran.VH, q = this.qui, haut = 9 + Ecran.sh, bas = H - 92 - Ecran.sb, sx = this.sec ? (Math.random() - .5) * this.sec : 0, sy = this.sec ? (Math.random() - .5) * this.sec : 0, lieu = this.o.lieu, vif = q && (q.h === 'cri' || q.h === 'colere');
+    const C = [[9, haut], [391, haut + 5], [391, bas - 16], [9, bas]], trace = P => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+    g.setTransform(E, 0, 0, E, 0, 0); g.fillStyle = '#f8f6f3'; g.fillRect(0, 0, 400, H); g.save(); trace(C); g.clip(); this.fond.dessine(g); g.setTransform(E, 0, 0, E, 0, 0); if (this.blancA > .01) { g.globalAlpha = this.blancA; g.fillStyle = '#fdfcf8'; g.fillRect(0, 0, 400, H); g.globalAlpha = 1; }
+    if (!this._deg) { const c = toile(8, 256), d = c.g.createLinearGradient(0, 0, 0, 256); d.addColorStop(0, 'rgba(12,8,20,.5)'); d.addColorStop(.3, 'rgba(12,8,20,.05)'); d.addColorStop(.6, 'rgba(12,8,20,.1)'); d.addColorStop(1, 'rgba(12,8,20,.75)'); c.g.fillStyle = d; c.g.fillRect(0, 0, 8, 256); this._deg = c.c; }
+    g.globalAlpha = 1 - this.blancA; g.drawImage(this._deg, 0, 0, 400, H); g.globalAlpha = 1;
+    if (q) {
+      const k = sortie(clamp(this.pt / .28, 0, 1)), im = Ecran.portrait(q.p, q.h, lieu), s = Math.min(1.36, (bas - haut - 40) / 420) * (vif ? 1.08 : 1) * (1 + .004 * Math.sin(this.t * 2) + .03 * clamp(this.pt / 6, 0, 1)), w = 400 * s, h = 470 * s, x = 200 + this.cote * (18 + (1 - k) * 90), y = bas - h + 24 * s;
+      if (vif || q.h === 'surpris') this.rayons(g, x, y + 222 * s, s, vif ? (q.h === 'cri' ? '#ffffff' : '#12060c') : '#ffffff', q.h === 'surpris' ? .6 * clamp(1.4 - this.pt, 0, 1) : .62, vif);
+      g.globalAlpha = clamp(this.pt / .16, 0, 1); g.drawImage(im, x - w / 2 + sx, y + sy, w, h); g.globalAlpha = 1;
+      const B = BRUITS[q.h]; if (B && this.pt < 2.6) { const z = rebond(clamp(this.pt / .2, 0, 1)), al = clamp((2.6 - this.pt) / .5, 0, 1); B.forEach((m, i) => peinsTexte(g, m, x - this.cote * (128 - i * 22), y + (120 + i * 34) * s, 27 - i * 4, '#fff', '#0f0b11', { rot: -this.cote * .16 + i * .06, z, a: al })); }
+    }
+    g.restore(); g.lineJoin = 'miter'; trace(C); g.lineWidth = 3.4; g.strokeStyle = '#0d0a0f'; g.stroke();
+    /* Petite case : le regard de celui qui vient de parler */
+    const v = this.precedent; if (v && q && v.p !== q.p) {
+      const k = sortie(clamp((this.pt - .1) / .3, 0, 1)); if (k > 0) { const x0 = 16, y0 = haut + 8 - (1 - k) * 110, P = [[x0, y0], [x0 + 172, y0], [x0 + 152, y0 + 78], [x0, y0 + 86]], im = Ecran.portrait(v.p, v.h, lieu), r = im.width / 400; g.save(); trace(P); g.lineWidth = 9; g.strokeStyle = '#f8f6f3'; g.stroke(); g.clip(); g.fillStyle = melange(LUMIERES[lieu] ? LUMIERES[lieu].bas : '#2f4f9a', '#0c0814', .35); g.fillRect(x0, y0, 180, 90); g.drawImage(im, 92 * r, 172 * r, 212 * r, 106 * r, x0 - 2, y0 - 1, 178, 89); g.restore(); trace(P); g.lineWidth = 3; g.strokeStyle = '#0d0a0f'; g.stroke(); }
+    }
     if (this.noirA > .01) { g.fillStyle = `rgba(8,5,4,${this.noirA})`; g.fillRect(0, 0, 400, H); } if (this.flash > 0) { g.globalAlpha = this.flash * Ecran.eclats; g.fillStyle = '#fff'; g.fillRect(0, 0, 400, H); g.globalAlpha = 1; }
+  }
+  /* Lignes de concentration */
+  rayons(g, x, y, s, c, al, rouge) {
+    g.save(); if (rouge) { g.fillStyle = 'rgba(120,8,18,.34)'; g.fillRect(0, 0, 400, Ecran.VH); } g.globalAlpha = al * Ecran.eclats; g.fillStyle = c; const R = hasard(Math.floor(this.t * 11)); g.beginPath();
+    for (let i = 0; i < 74; i++) { const a = R() * TAU, r = R.entre(150, 230) * s, e = R.entre(.005, .032), ca = Math.cos(a), sa = Math.sin(a) * 1.25; g.moveTo(x + ca * r, y + sa * r); g.lineTo(x + Math.cos(a - e) * 760, y + Math.sin(a - e) * 950); g.lineTo(x + Math.cos(a + e) * 760, y + Math.sin(a + e) * 950); } g.fill(); g.restore();
   }
   touche(k) { if (k === ' ' || k === 'Enter' || k === 'ArrowRight') { this.avance(); return true; } return false; }
 }
