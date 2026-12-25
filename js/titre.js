@@ -42,7 +42,7 @@ const Titre = {
     const y = $('.yong'), k = Math.min(window.devicePixelRatio || 1, 2); y.width = y.clientWidth * k; y.height = y.clientHeight * k; dessineYong(y.getContext('2d'), y.width / 2, y.height / 2, y.width, h ? Math.min(8, h.ch + (fini ? 1 : 0)) : 0, { c: '#ffffff', pale: 'rgba(255,255,255,.28)', gras: 1.15 });
   },
   maj(dt) {
-    this.t += dt; this.vent.t += dt; const { fy, H } = this.mes(), a = this.a; a.x = 232; a.y = fy + 3; ATTITUDES.libre(a.pose, this.t); a.pose.arme = 1.7; animeRubans(a, Math.min(dt, 1 / 40), this.vent);
+    this.t += dt; this.vent.t += dt; const { fy, H } = this.mes(), a = this.a; a.x = 232; a.y = fy + 3; a.ech = Math.min(2.35, (fy - H * .268 - 26) / 66); /* la tête ne touche jamais le titre */ ATTITUDES.libre(a.pose, this.t); a.pose.arme = 1.7; animeRubans(a, Math.min(dt, 1 / 40), this.vent);
     for (const p of this.pet) { p.a += p.va * dt; p.y += p.v * dt; p.x += (-34 + Math.sin(this.t * 1.4 + p.ph) * 26) * dt; if (p.y > H + 14 || p.x < -24) Object.assign(p, this.petale(false), { x: 40 + Math.random() * 440 }); }
     for (let i = 0; i < this.moities.length; i++) { const m = this.moities[i]; m.t += dt; m.x += m.vx * dt; m.y += m.vy * dt; m.vy += 130 * dt; m.a += m.va * dt; if (m.t > .9) this.moities.splice(i--, 1); }
     for (let i = 0; i < this.traces.length; i++) if ((this.traces[i].t += dt) > .7) this.traces.splice(i--, 1);
