@@ -195,7 +195,7 @@ class Combat {
     else { e.bouclier--; this.blesse(e, this.st.atk * c.mult * .2, { ang: c.ang, muet: true }); if (e.bouclier <= 0) { this.texte(e.x, e.y - 88 * e.ech, 'Bouclier brisé', '#fff', 17, SANG); this.etourdit(e, 1.6); Son.fx('brise'); this.eclats(e.x, e.y - 24, '#7d3b28', 12); } }
   }
   gagne(c) {
-    const h = this.h, st = this.st; h.combo++; h.comboT = 3.2; this.stat.comboMax = Math.max(this.stat.comboMax, h.combo);
+    const h = this.h, st = this.st; h.combo = Math.floor(h.combo) + 1; h.comboT = 3.2; this.stat.comboMax = Math.max(this.stat.comboMax, h.combo);
     let el = 0; for (let i = 1; i < 5; i++) if (h.combo >= SEUILS[i]) el = i; if (el > h.elan) { this.texte(h.x, h.y - 104, ELANS[el], '#fff', 19 + el * 2, SANG); Son.fx('elanUp', el); } h.elan = el;
     h.encre = Math.min(st.encreMax, h.encre + st.rendu * (c.repasse ? .5 : 1) + (c.contre ? 18 : 0)); h.eveil = Math.min(100, h.eveil + 1.9 * st.eveilGain);
   }
@@ -246,7 +246,7 @@ class Combat {
     return 'touche';
   }
   pare(e, o) {
-    const h = this.h, parfait = this.t - h.parDebut < .12; this.stat.parades++; h.inv = Math.max(h.inv, .22); h.parT = Math.max(h.parT, .1); h.parCd = 0; h.combo++; h.comboT = 3.2; this.stat.comboMax = Math.max(this.stat.comboMax, h.combo);
+    const h = this.h, parfait = this.t - h.parDebut < .12; this.stat.parades++; h.inv = Math.max(h.inv, .22); h.parT = Math.max(h.parT, .1); h.parCd = 0; h.combo = Math.floor(h.combo) + 1; h.comboT = 3.2; this.stat.comboMax = Math.max(this.stat.comboMax, h.combo);
     h.encre = Math.min(this.st.encreMax, h.encre + (parfait ? 34 : 20)); h.eveil = Math.min(100, h.eveil + (parfait ? 8 : 5) * this.st.eveilGain);
     const a = e ? Math.atan2(e.y - h.y, e.x - h.x) : 0, x = h.x + Math.cos(a) * 20, y = h.y - 26 + Math.sin(a) * 12; this.etincelles(x, y, parfait ? 16 : 9, '#fff2c0'); this.anneau(x, y, 4, parfait ? 74 : 44, '#ffffff', .22);
     this.arret = Math.max(this.arret, parfait ? .1 : .055); if (parfait) { this.flash('#ffffff', .25, .12); this.ralenti(.3, .3); this.texte(h.x, h.y - 92, 'Déviation parfaite', '#fff', 20, SANG); } else this.texte(h.x, h.y - 84, 'Dévié', '#fff', 17);
@@ -271,7 +271,7 @@ class Combat {
     this.eveil = { etat: 'annonce', t: 0, traits: [], cur: null, long: 0, max: 1150 + (this.st.eveilLong || 0), duree: 3.5 + (this.st.eveilTemps || 0), x: h.x, y: h.y, coups: [], idx: 0 }; Son.fx('eveil'); Son.etouffe(true);
   }
   eveilPresse(x, y) { const E = this.eveil; E.commence = true; E.cur = { px: x, py: y, cx: E.x, cy: E.y, brut: [{ x: E.x, y: E.y }], pts: [{ x: E.x, y: E.y }], long: 0, max: E.max - E.long, sale: true }; }
-  eveilGlisse(x, y) { const c = this.eveil.cur; if (!c) return; this.etire(c, (x - c.px) * Ecran.sens, (y - c.py) * Ecran.sens); c.px = x; c.py = y; }
+  eveilGlisse(x, y) { const c = this.eveil.cur; if (!c) { this.eveilPresse(x, y); return; } /* le doigt était déjà posé pendant l'annonce */ this.etire(c, (x - c.px) * Ecran.sens, (y - c.py) * Ecran.sens); c.px = x; c.py = y; }
   eveilRelache() { const E = this.eveil, c = E.cur; E.cur = null; if (!c || c.long < 12) return; c.sale = true; this.tracer(c); E.traits.push(c.pts); E.long += c.long; E.x = c.cx; E.y = c.cy; if (E.long >= E.max - 14) this.eveilExecute(); }
   eveilExecute() {
     const E = this.eveil; if (E.etat !== 'dessin') return; if (E.cur) this.eveilRelache(); if (this.eveil !== E || E.etat !== 'dessin') return; if (!E.traits.length) { this.h.eveil = 70; this.eveil = null; Son.etouffe(false); return; } E.etat = 'execution'; E.t = 0; E.idx = 0; Son.fx('eveilCoupe');

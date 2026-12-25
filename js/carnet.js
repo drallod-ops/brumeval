@@ -31,10 +31,13 @@ const EXPLOITS = {
   cycle:    { nom: 'La même nuit', hz: '回', txt: 'Commence un nouveau cycle', p: () => [S.histoire && S.histoire.cycle || 0, 1] }
 };
 /* À appeler après chaque combat ou étape : note les exploits accomplis */
-function verifieExploits(q) {
+function verifieExploits(q, muet) {
   const N = []; for (const k in EXPLOITS) { if (S.exploits['x_' + k]) continue; const e = EXPLOITS[k]; let ok = false; if (e.p) { const [a, b] = e.p(); ok = a >= b; } else if (q && q.victoire) ok = !!e.c(q); if (ok) { S.exploits['x_' + k] = 1; S.rapide.sceaux += 3; N.push(e); } }
-  setTimeout(() => { for (const e of N) UI.avis(`<small>Exploit · +3 sceaux</small>${e.nom}`, e.hz); }, 800); if (N.length) Sauve.ecrit(); return N;
+  if (!muet) annonceExploits(N); if (N.length) Sauve.ecrit(); return N;
 }
+function annonceExploits(N) { setTimeout(() => { for (const e of N) UI.avis(`<small>Exploit · +3 sceaux</small>${e.nom}`, e.hz); }, 800); }
+/* Sur les pages de fin, les exploits tiennent en une ligne au lieu de passer un à un */
+const ligneExploits = N => N.length ? `<div class="neuf ex"><b class="hz">${N[0].hz}</b><p><b>${N.length > 1 ? N.length + ' exploits' : 'Exploit'} · +${3 * N.length} sceaux</b> ${N.map(e => e.nom).join(', ')}</p></div>` : '';
 const Carnet = {
   onglet: 'figures',
   montre(o) {

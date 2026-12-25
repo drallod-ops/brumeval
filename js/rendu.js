@@ -74,7 +74,7 @@ Object.assign(Combat.prototype, {
     g.drawImage(this.calque.c, 0, 0, W, H);
     if (noir) { g.fillStyle = 'rgba(9,6,6,.93)'; g.fillRect(-60, -60, W + 120, H + 120); }
     /* Au sol */
-    this.dessineSillages(g); this.dessineZones(g); if (!noir) for (const e of this.en) if (e.teleg) this.dessineTeleg(g, e);
+    if (!noir) { this.dessineSillages(g); this.dessineZones(g); } if (!noir) for (const e of this.en) if (e.teleg) this.dessineTeleg(g, e);
     if (!h.mort) this.dessineAnneauEncre(g);
     /* Ombres */
     g.fillStyle = noir ? 'rgba(255,255,255,.08)' : rgba(enc, .26); g.beginPath(); for (const a of this.en) if (a.nait <= 0) { const s = 15 * a.ech * (COSTUMES[a.costume].carrure || 1) * (1 - Math.min(.5, (a.z || 0) / 120)); g.moveTo(a.x + s, a.y); g.ellipse(a.x, a.y, s, s * .3, 0, 0, TAU); } if (!h.mort) { g.moveTo(h.x + 17, h.y); g.ellipse(h.x, h.y, 17, 5, 0, 0, TAU); } g.fill();
@@ -235,7 +235,7 @@ Object.assign(Combat.prototype, {
   },
   dessineCutin(g, E) {
     const t = E.t, k = sortie(t / .2), f = t > .68 ? clamp((.85 - t) / .17, 0, 1) : 1, H = this.VH, y = H * .42, hb = 86 * k * f; g.save(); g.fillStyle = `rgba(8,5,5,${.8 * k})`; g.fillRect(0, 0, 400, H); g.save(); g.beginPath(); g.moveTo(0, y - hb + 26); g.lineTo(400, y - hb - 26); g.lineTo(400, y + hb - 26); g.lineTo(0, y + hb + 26); g.closePath(); g.fillStyle = SANG; g.fill(); g.clip(); g.fillStyle = 'rgba(0,0,0,.35)'; const R = hasard(8); for (let i = 0; i < 26; i++) { const yy = y - 110 + R() * 220, l = 90 + R() * 260, x = ((R() * 800 + t * 1500) % 800) - 220; g.fillRect(x, yy, l, 1 + R() * 3.5); }
-    const p = Ecran.portrait(this.o.portrait || 'yun', 'colere'); g.drawImage(p, 95, 118, 230, 130, lerp(-90, 14, sortie(t / .3)) + t * 16, y - 108, 380, 215); g.restore();
+    const p = Ecran.portrait(this.o.portrait || 'yun', 'colere'), r = p.width / 400; g.drawImage(p, 95 * r, 118 * r, 230 * r, 130 * r, lerp(-90, 14, sortie(t / .3)) + t * 16, y - 108, 380, 215); g.restore();
     const d = this.o.eveil || { hz: '墨界', nom: 'Monde d’encre' }; if (t > .16) { const q = rebond((t - .16) / .22); peinsTexte(g, d.hz, 292, y + 104, 96, '#fff', '#17120f', { police: 'Pinceau', z: q, a: f, rot: -.05 }); peinsTexte(g, d.nom, 200, y + 172, 26, '#fff', SANG, { a: f * clamp((t - .25) / .15, 0, 1) }); } g.restore();
   },
   dessineSceauFin(g) { const t = this.sceauFin.t, z = t < .16 ? lerp(3.2, 1, entree(t / .16)) : 1, a = clamp(t / .1, 0, 1), y = this.VH * .42; g.save(); g.globalAlpha = a; g.translate(200, y); g.scale(z, z); g.drawImage(Ecran.sceauVictoire(), -65, -65, 130, 130); g.restore(); if (t > .16 && t < .2) this.secoue(7); }
