@@ -1,7 +1,7 @@
 /* Le jeu sans réseau : tout est gardé sur le téléphone à la première visite.
    Après une modification, changer VERSION : c'est ce qui signale la nouveauté.
    Elle est téléchargée au lancement suivant, et jouée à celui d'après. */
-const VERSION = 'encre-d1b32d7b';
+const VERSION = 'encre-783c825e';
 const FICHIERS = [
   './', 'index.html', 'manifest.json', 'css/style.css', 'js/base.js',
   'js/carnet.js', 'js/combat.js', 'js/decors.js', 'js/ecran.js', 'js/encre.js',
@@ -11,10 +11,15 @@ const FICHIERS = [
   'polices/interface-gras.woff2', 'polices/interface.woff2', 'polices/pinceau.woff2', 'polices/texte-gras.woff2', 'polices/texte-ital.woff2',
   'polices/texte.woff2', 'polices/trait.woff2', 'icones/icone-180.png', 'icones/icone-192.png', 'icones/icone-512.png',
   'icones/icone-masque-512.png', 'images/abbe.webp', 'images/aubergiste.webp', 'images/bourreau.webp', 'images/capitaine.webp',
-  'images/cheonma.webp', 'images/encrier.webp', 'images/garde.webp', 'images/gyu.webp', 'images/ho.webp',
-  'images/hyeun.webp', 'images/ju.webp', 'images/matriarche.webp', 'images/namgung.webp', 'images/ryeon.webp',
-  'images/sanglier.webp', 'images/soha.webp', 'images/yun.webp', 'images/yun_clos.webp', 'images/yun_colere.webp',
-  'images/yun_cri.webp', 'images/yun_sourire.webp'
+  'images/cheonma.webp', 'images/encrier.webp', 'images/encrier_clos.webp', 'images/encrier_colere.webp', 'images/encrier_triste.webp',
+  'images/garde.webp', 'images/gyu.webp', 'images/gyu_clos.webp', 'images/gyu_colere.webp', 'images/gyu_rire.webp',
+  'images/gyu_surpris.webp', 'images/gyu_triste.webp', 'images/ho.webp', 'images/ho_clos.webp', 'images/ho_sourire.webp',
+  'images/ho_surpris.webp', 'images/ho_triste.webp', 'images/hyeun.webp', 'images/ju.webp', 'images/ju_clos.webp',
+  'images/ju_colere.webp', 'images/ju_surpris.webp', 'images/ju_triste.webp', 'images/matriarche.webp', 'images/namgung.webp',
+  'images/namgung_clos.webp', 'images/namgung_colere.webp', 'images/ryeon.webp', 'images/sanglier.webp', 'images/soha.webp',
+  'images/soha_clos.webp', 'images/soha_colere.webp', 'images/soha_rire.webp', 'images/soha_sourire.webp', 'images/soha_surpris.webp',
+  'images/yun.webp', 'images/yun_clos.webp', 'images/yun_colere.webp', 'images/yun_cri.webp', 'images/yun_sourire.webp',
+  'images/yun_surpris.webp', 'images/yun_triste.webp'
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FICHIERS.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k.startsWith('encre-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
