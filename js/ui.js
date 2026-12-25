@@ -59,6 +59,16 @@ function peinsOeuvre(r, o = {}) {
   g.fillStyle = '#17120f'; peinsTexte(g, o.rang || '', 24, H - 38, 30, '#17120f', null, { align: 'left' }); g.font = '500 13px Interface'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#5a4d42'; g.fillText(o.legende || '', 24, H - 14); const q = sceauC(50, o.sceau || '墨', { rot: .06, seed: 9 }); g.drawImage(q, W - 80, H - 74, 68, 68); return c.c;
 }
 
+/* Garder la peinture : feuille de partage de l'iPhone, ou téléchargement */
+let Telecharge = null; if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { Telecharge = d; }).catch(() => { });
+UI.act.gardeImage = async (v, b) => {
+  const im = $('.oeuvre img'); if (!im) return; const nom = 'lame-encre-' + dateLocale() + '.png', brut = atob(im.src.split(',')[1]), t = new Uint8Array(brut.length); for (let i = 0; i < brut.length; i++) t[i] = brut.charCodeAt(i); const f = new File([t], nom, { type: 'image/png' });
+  try {
+    if (Telecharge) await Telecharge.save({ filename: nom, data: f }); else if (window.claude) throw new Error('indisponible'); else if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } b.textContent = 'Image gardée';
+  } catch (e) { if (e && (e.code === 'declined' || e.name === 'AbortError')) return; b.textContent = 'Appuie longuement sur l’image'; }
+};
+
 /* --------------------------------------------------------------------------
    Réglages
    -------------------------------------------------------------------------- */
@@ -73,7 +83,7 @@ document.addEventListener('input', ev => { const k = ev.target.dataset && ev.tar
 document.addEventListener('change', ev => { if (ev.target.dataset && ev.target.dataset.o === 'effets') Son.fx('valide'); });
 UI.act.bascule = (k, b) => { S.opt[k] = typeof S.opt[k] === 'number' ? (S.opt[k] ? 0 : 1) : !S.opt[k]; b.setAttribute('aria-checked', !!S.opt[k]); Sauve.applique(); Sauve.ecrit(); };
 UI.act.dif = (k, b) => { S.opt.dif = k; for (const x of b.parentNode.children) x.setAttribute('aria-checked', x === b); const t = $('#txtdif'); if (t) t.textContent = DIFFICULTES[k].txt; Sauve.ecrit(); };
-UI.act.reglages = () => { UI.boite(`${htmlReglages()}<div class="rang2">${btn('sauvegardes', 'Sauvegarde', { c: 'fin' })}${btn('fermeBoite', 'Fermer', { s: 'retour' })}</div>`, 'ferme'); };
+UI.act.reglages = () => { UI.boite(`${htmlReglages()}<div class="rang2">${btn('sauvegardes', 'Sauvegarde', { c: 'fin' })}${btn('fermeBoite', 'Fermer', { s: 'retour' })}</div><claude-share hidden><button class="btn fin" type="button"><span>Partager le jeu</span></button></claude-share>`, 'ferme'); };
 UI.act.sauvegardes = () => { UI.boite(`<h2>Sauvegarde</h2><p>Le jeu s’enregistre tout seul. Pour changer d’appareil, copie ce code et colle-le de l’autre côté.</p><textarea id="code" rows="4" readonly aria-label="Code de sauvegarde">${Sauve.code()}</textarea><div class="rang2">${btn('copieCode', 'Copier', { c: 'fin' })}${btn('colleCode', 'Coller un code', { c: 'fin' })}</div>${btn('effaceTout', 'Tout effacer', { c: 'fin danger' })}${btn('reglages', 'Retour', { s: 'retour' })}`, 'ferme'); };
 UI.act.copieCode = (v, b) => { const t = $('#code'); t.select(); const ok = () => { b.firstElementChild.textContent = 'Copié'; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, () => { try { document.execCommand('copy'); ok(); } catch (e) { } }); else try { document.execCommand('copy'); ok(); } catch (e) { } };
 UI.act.colleCode = (v, b) => { const t = $('#code'); if (t.readOnly) { t.readOnly = false; t.value = ''; t.placeholder = 'Colle ton code ici, puis touche « Charger »'; t.focus(); b.firstElementChild.textContent = 'Charger'; return; } if (Sauve.depuisCode(t.value)) { UI.ferme(); UI.avis('Sauvegarde chargée'); Titre.entre(); } else { b.firstElementChild.textContent = 'Code illisible'; Son.fx('refus'); } };

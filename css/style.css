@@ -169,6 +169,9 @@ textarea { width: 100%; background: #0d0908; color: #eadfd4; border: 1px solid #
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } .banniere { animation-duration: 1.7s !important; animation-timing-function: steps(1) !important; } }
 
+claude-share { display: block; } claude-share[hidden] { display: none; }
+.oeuvre figcaption button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 calc(var(--u) * 8); color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: .2em; }
+
 /* Téléphone couché : une consigne plutôt qu'un jeu minuscule */
 #tourne { display: none; position: fixed; inset: 0; z-index: 60; place-items: center; background: var(--nuit); color: #fff; font: 400 26px 'Trait', sans-serif; text-align: center; }
 @media (orientation: landscape) and (max-height: 440px) and (pointer: coarse) { #tourne { display: grid; } }
