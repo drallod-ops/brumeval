@@ -1,0 +1,17 @@
+{
+  "name": "Lame d’Encre",
+  "short_name": "Lame d’Encre",
+  "description": "Jeu de rôle murim : trace au doigt, la lame suit.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0908",
+  "theme_color": "#0d0908",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

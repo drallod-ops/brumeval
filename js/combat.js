@@ -41,6 +41,13 @@ class Combat {
     this.creeHeros(o.heros); this.meteo = []; this.fini = false; this.jetons = o.jetons || 2;
     if (o.script) this.script = o.script(this);
   }
+  /* La barre de Safari apparaît, le téléphone pivote : chacun garde sa place */
+  redimensionne() {
+    const z0 = this.HZ, b0 = this.bas; this.VH = Ecran.VH; this.HZ = Ecran.HZ; this.bas = this.VH - 58 - Ecran.sb; if (this.o.sansImage) return;
+    const vus = new Set(), pose = p => { if (!p || typeof p !== 'object' || vus.has(p)) return; vus.add(p); if (typeof p.y === 'number') p.y = this.HZ + (p.y - z0) * (this.bas - this.HZ) / (b0 - z0); if (Array.isArray(p.pts)) p.pts.forEach(pose); };
+    this.annule(); [this.h, this.dash, ...this.en, ...this.proj, ...this.zones, ...this.corps, ...this.sillages, ...this.echos, ...this.textes].forEach(pose);
+    this.k = Math.min(Ecran.ech, 1.7); const c = toile(400 * this.k, this.VH * this.k); c.g.drawImage(this.calque.c, 0, 0, c.w, c.h); this.calque = c; this.decor = Ecran.decor(this.o.lieu); this._vigK = null; this.meteo = []; this.cam0();
+  }
   /* ---------------------------------------------------------------- héros */
   creeHeros(d) {
     const st = Object.assign({}, STATS0, d.stats);

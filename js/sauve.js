@@ -4,9 +4,11 @@
    La plus récente gagne. Tout tient dans un seul objet, S.
    ========================================================================== */
 const CLE = 'lame-encre-v1';
+/* L'iPhone réglé sur « Réduire les animations » : ni secousses ni flashs au départ */
+const calme = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
 const neuve = () => ({
   v: 1, maj: 0, cree: Date.now(),
-  opt: { musique: .5, effets: .9, sens: 1.28, secousse: 1, eclats: 1, gaucher: false, vib: true, dif: 'murim' },
+  opt: { musique: .5, effets: .9, sens: 1.28, secousse: calme, eclats: calme, gaucher: false, vib: true, dif: 'murim' },
   rapide: { sceaux: 0, atouts: {}, perso: 'yun', ouverts: ['yun'], nouveaux: [], parties: 0, finies: 0, record: null, salleMax: 0, defi: null, duels: {}, maitres: {}, encours: null },
   histoire: null, fins: [], vus: {}, exploits: {}
 });
