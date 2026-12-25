@@ -57,6 +57,7 @@ h1, h2 { font-family: 'Trait', 'Interface', sans-serif; line-height: 1.05; }
 .titre .bas { position: absolute; left: calc(var(--u) * 22); right: calc(var(--u) * 22); bottom: calc(env(safe-area-inset-bottom) + var(--u) * 26); display: flex; flex-direction: column; gap: calc(var(--u) * 12); animation: monte .5s .1s cubic-bezier(.2, .8, .3, 1) both; }
 .titre .btn.grand { align-items: flex-start; padding-left: calc(var(--u) * 22); min-height: calc(var(--u) * 78); font-size: calc(var(--u) * 33); text-align: left; }
 .titre .btn small { font-size: calc(var(--u) * 15.5); opacity: 1; }
+.titre .hist small { max-width: calc(100% - var(--u) * 74); text-wrap: balance; }
 .titre .yong { position: absolute; right: calc(var(--u) * 16); top: 50%; width: calc(var(--u) * 62); height: calc(var(--u) * 62); transform: translateY(-50%); }
 .titre .btn.fin { background: rgba(255, 255, 255, .12); }
 

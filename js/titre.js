@@ -36,7 +36,7 @@ const Titre = {
   },
   menu() {
     const h = S.histoire, r = S.rapide, ch = h ? CHAPITRES[Math.min(h.ch, CHAPITRES.length - 1)] : null, fini = h && h.fini;
-    UI.montre(`<div class="bas"><button class="btn grand" data-a="entre:histoire" data-s="valide"><span>Histoire</span><small>${!h ? 'Le copiste et l’encrier' : fini ? 'Terminée · rejoue ou recommence' : `Chapitre ${h.ch + 1} · ${ch.titre}`}</small><canvas class="yong" aria-hidden="true"></canvas></button>
+    UI.montre(`<div class="bas"><button class="btn grand hist" data-a="entre:histoire" data-s="valide"><span>Histoire</span><small>${!h ? 'Le copiste et l’encrier' : fini ? 'Terminée · rejoue ou recommence' : `Chapitre ${h.ch + 1} · ${ch.titre}`}</small><canvas class="yong" aria-hidden="true"></canvas></button>
       <button class="btn grand clair" data-a="entre:rapide" data-s="valide"><span>Partie rapide</span><small>${r.encours ? `En cours · tableau ${r.encours.k}` : r.record ? `Record ${nb(r.record.score)} · ${RANGS[r.record.rang][0]}` : 'Dix tableaux, deux maîtres, huit minutes'}</small></button>
       <div class="rang2">${btn('carnet', 'Carnet', { c: 'fin' })}${btn('reglages', 'Réglages', { c: 'fin' })}</div></div>`, { cl: 'titre' });
     const y = $('.yong'), k = Math.min(window.devicePixelRatio || 1, 2); y.width = y.clientWidth * k; y.height = y.clientHeight * k; dessineYong(y.getContext('2d'), y.width / 2, y.height / 2, y.width, h ? Math.min(8, h.ch + (fini ? 1 : 0)) : 0, { c: '#ffffff', pale: 'rgba(255,255,255,.28)', gras: 1.15 });
